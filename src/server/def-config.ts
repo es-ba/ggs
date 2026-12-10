@@ -21,6 +21,7 @@ install:
       prepare:
       - ../node_modules/operativos/install/rel_tabla_relacionada.sql
       - ../node_modules/dmencu/install/esquema_comun.sql
+      - ../node_modules/dmencu/install/funciones_sieh1.sql
       - ../node_modules/meta-enc/install/prepare.sql
       - ../node_modules/varcal/install/wrappers.sql
       - ../node_modules/operativos/install/sql2tabla_datos.sql
@@ -45,12 +46,14 @@ install:
       - ../node_modules/dmencu/install/carga_inicial_tareas_tem.sql
       - ../node_modules/dmencu/install/validar_tareas_tem_trg.sql
       - ../node_modules/dmencu/install/validar_domicilio_tem_trg.sql
+      - ../node_modules/dmencu/install/controlar_fexp_tem_trg.sql
       - ../node_modules/dmencu/install/xcalcular_resultado_trg.sql
       - ../node_modules/dmencu/install/asignar_desasignar_tareas_tem_trg.sql
       - ../node_modules/dmencu/install/desverificar_tarea_trg.sql
       - ../node_modules/dmencu/install/inicial_update_varcal_por_encuesta.sql
       - ../node_modules/dmencu/install/desintegrarpk.sql
       - ../node_modules/dmencu/install/actualizar_inconvar.sql
+      - ../node_modules/dmencu/install/tabla_datos_unidades.sql
 login:
   infoFieldList: [usuario, rol, idper]
   table: usuarios
