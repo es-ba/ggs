@@ -185,10 +185,15 @@ export function emergeAppGgs<T extends Constructor<dmencu.AppAppDmEncuType>>(Bas
             const procesamientoFields = getProcesamientoFields({editable:false, inTable:false});
             tableDef.fields.splice(27,0,
                 {name :'sensibilizado'               , typeName:'boolean' , editable: false },
+                {name :'contacto_ant'                , typeName:'integer' , editable: false, inTable: false, title:'contacto_ant', description:'0: ninguno, 1: solo mail, 2: solo teléfono, 3: mail y teléfono' },
                 ...procesamientoFields
             );
             const sqlMatch = match_id().sql!.from;
-            tableDef.sql!.from = `(select tb.idblaise, aux.*, auxt.sensibilizado, ${procesamientoFields.map(f => `match.${f.name}`).join(', ')},match.lote from (${tableDef.sql!.from}) aux 
+            // mail: arroba precedida y seguida de letra o número. Teléfono: telms o movil con al menos 8 dígitos (se ignoran paréntesis, guiones, +, etc.)
+            const sqlTieneMail = `coalesce(auxt.seleccionado_ant->>'email' ~ '[[:alnum:]]@[[:alnum:]]', false)`;
+            const sqlTieneTel = `coalesce(length(regexp_replace(coalesce(auxt.seleccionado_ant->>'telms',''), '\\D', '', 'g'))>=8
+                or length(regexp_replace(coalesce(auxt.seleccionado_ant->>'movil',''), '\\D', '', 'g'))>=8, false)`;
+            tableDef.sql!.from = `(select tb.idblaise, aux.*, auxt.sensibilizado, (case when ${sqlTieneMail} then 1 else 0 end + case when ${sqlTieneTel} then 2 else 0 end) as contacto_ant, ${procesamientoFields.map(f => `match.${f.name}`).join(', ')},match.lote from (${tableDef.sql!.from}) aux 
             left join ${sqlMatch} match on match.operativo=aux.operativo and match.enc=aux.enc
             left join tem_blaise tb on tb.operativo=aux.operativo and tb.enc=aux.enc
             join tem auxt on auxt.operativo=aux.operativo and auxt.enc=aux.enc )`;
